@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, Header, UploadFile, File, Form
 # pyrefly: ignore [missing-import]
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from datetime import datetime
 
 from app.core.database import get_db
@@ -273,4 +274,19 @@ async def analyze_frame_violence(
         "detection_id": detection.id,
         "incident_id": incident.id,
     }
+
+
+@router.get("/events")
+async def list_detection_events(
+    limit: int = 20,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Returns recent AI CCTV detection events for the Admin Portal live feed.
+    """
+    query = select(CCTVDetectionEvent).order_by(CCTVDetectionEvent.detected_at.desc()).limit(limit)
+    result = await db.execute(query)
+    events = result.scalars().all()
+    return events
+
 

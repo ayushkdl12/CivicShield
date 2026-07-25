@@ -78,7 +78,14 @@ class IncidentOut(BaseModel):
 
 
 class IncidentStatusUpdate(BaseModel):
-    status: str = Field(pattern="^(acknowledged|dispatched|resolved)$")
+    status: str = Field(pattern="^(submitted|acknowledged|dispatched|resolved|transferred)$")
+
+
+class IncidentTransferRequest(BaseModel):
+    agency_id: str | None = None
+    agency_name: str
+    transfer_notes: str | None = None
+
 
 
 # ---- SOS ----

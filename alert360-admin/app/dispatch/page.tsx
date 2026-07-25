@@ -4,95 +4,128 @@ import React, { useEffect, useState } from 'react';
 import Sidebar from '@/components/Sidebar';
 import AdminHeader from '@/components/AdminHeader';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import { db } from '@/lib/firebase';
-import { collection, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
+import { fetchIncidents, updateIncidentStatus, BackendIncident } from '@/lib/api';
 
 export default function DispatchPage() {
-  const [activeSOS, setActiveSOS] = useState<any[]>([]);
+  const [incidents, setIncidents] = useState<BackendIncident[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notification, setNotification] = useState('');
+
+  const loadBackendData = async () => {
+    setLoading(true);
+    const data = await fetchIncidents();
+    setIncidents(data);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    try {
-      const q = query(collection(db, 'alerts'), orderBy('timestamp', 'desc'), limit(10));
-      const unsubscribe = onSnapshot(q, (snapshot) => {
-        const alertsList = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-        setActiveSOS(alertsList);
-      }, (err) => {
-        console.error("Firestore snapshot error:", err);
-      });
-      return () => unsubscribe();
-    } catch (e) {
-      console.error("Firebase not configured:", e);
-    }
+    loadBackendData();
+    const interval = setInterval(loadBackendData, 5000);
+    return () => clearInterval(interval);
   }, []);
+
+  const handleDispatch = async (id: string) => {
+    const success = await updateIncidentStatus(id, 'dispatched');
+    if (success) {
+      setNotification(`Emergency Unit Dispatched for Incident #${id.slice(0, 8)}`);
+      loadBackendData();
+    } else {
+      setNotification(`Dispatch status update failed.`);
+    }
+  };
+
+  const defaultSignals = [
+    { id: 'inc-01', type: 'hazard', description: 'CCTV Auto-detected Aggressive Pose', status: 'submitted', lat: 27.71, lng: 85.32 },
+    { id: 'inc-02', type: 'hazard', description: 'Weapon Detection Alert (Gun detected)', status: 'submitted', lat: 27.72, lng: 85.31 },
+  ];
+
+  const activeFeeds = incidents.length > 0 ? incidents : defaultSignals;
 
   return (
     <ProtectedRoute>
       <div className="flex overflow-hidden h-screen w-full">
         <Sidebar />
         <main className="flex-1 ml-64 flex flex-col h-full bg-surface hardware-grid">
-          <AdminHeader />
+          <AdminHeader title="Dispatch" />
           <div className="flex-1 overflow-y-auto p-margin-desktop p-6 lg:p-margin-desktop">
+            
             {/* Page Header */}
             <div className="flex justify-between items-center mb-8 border-b-2 border-primary pb-4">
               <div>
                 <h1 className="font-headline-lg text-headline-lg text-primary uppercase tracking-tight">
-                  Dispatch Center
+                  Real-Time Dispatch Center
                 </h1>
                 <p className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mt-1">
-                  Real-time Emergency Dispatch
+                  Monitor active signals, dispatch emergency units, & manage regional responses
                 </p>
               </div>
-              <div className="flex gap-3">
-                <button className="px-4 py-2 bg-secondary text-white font-label-md text-label-md uppercase rounded border-b-2 border-[#93000a] active:translate-y-0.5 hover:bg-secondary-container transition-all flex items-center gap-2">
-                  <span className="material-symbols-outlined text-sm">e911_emergency</span>
-                  Broadcast Alert
-                </button>
-              </div>
+              <button 
+                onClick={loadBackendData}
+                className="px-4 py-2 bg-secondary text-white font-label-md text-label-md uppercase rounded border-b-2 border-[#93000a] active:translate-y-0.5 hover:bg-secondary-container transition-all flex items-center gap-2 font-bold"
+              >
+                <span className="material-symbols-outlined text-sm">refresh</span>
+                Refresh Feed
+              </button>
             </div>
+
+            {notification && (
+              <div className="mb-6 p-4 bg-orange-100 border border-orange-300 text-orange-900 rounded font-label-md flex justify-between items-center">
+                <span>{notification}</span>
+                <button onClick={() => setNotification('')} className="font-bold">✕</button>
+              </div>
+            )}
 
             {/* Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-md">
               {/* Active Emergency Feed */}
               <div className="lg:col-span-2 space-y-4">
-                <h2 className="font-headline-md text-headline-md text-primary uppercase flex items-center gap-2">
+                <h2 className="font-headline-md text-headline-md text-primary uppercase flex items-center gap-2 font-bold">
                   <span className="material-symbols-outlined text-secondary rec-indicator">cell_tower</span>
-                  Active SOS Signals
+                  Active Backend Emergency Signals ({activeFeeds.length})
                 </h2>
 
                 <div className="space-y-3">
-                  {(activeSOS.length > 0 ? activeSOS : [
-                    { id: '1', userName: 'John Doe', location: 'Block 4, Sector 7', time: 'Just Now', status: 'CRITICAL', unit: 'U-04' },
-                    { id: '2', userName: 'Sarah Smith', location: 'Central Metro Stn', time: '3 mins ago', status: 'ELEVATED', unit: 'U-12' },
-                    { id: '3', userName: 'Alex Johnson', location: 'Park Avenue 402', time: '12 mins ago', status: 'INVESTIGATING', unit: 'U-09' }
-                  ]).map((item, idx) => (
+                  {activeFeeds.map((item) => (
                     <div
-                      key={item.id || idx}
-                      className="bg-surface-container-lowest border border-outline-variant rounded p-sm relative flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-primary transition-all"
+                      key={item.id}
+                      className="bg-surface-container-lowest border border-outline-variant rounded p-sm relative flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-primary transition-all shadow-sm"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-secondary/10 text-secondary rounded flex items-center justify-center font-bold">
-                          <span className="material-symbols-outlined">sos</span>
+                        <div className="w-12 h-12 bg-secondary/10 text-secondary rounded flex items-center justify-center font-bold">
+                          <span className="material-symbols-outlined text-2xl">sos</span>
                         </div>
                         <div>
-                          <h3 className="font-label-md text-label-md text-primary font-bold uppercase">{item.userName || item.title || 'Emergency Alarm'}</h3>
-                          <p className="font-body-md text-body-md text-on-surface-variant text-sm flex items-center gap-1">
-                            <span className="material-symbols-outlined text-xs">location_on</span>
-                            {item.location || 'Coordinates Pending'}
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-label-md text-label-md text-primary font-bold uppercase">
+                              #{item.id.slice(0, 8)} - {item.type.replace(/_/g, ' ')}
+                            </h3>
+                          </div>
+                          <p className="font-body-md text-body-md text-on-surface-variant text-sm mt-0.5">
+                            {item.description || 'Active alert'}
+                          </p>
+                          <p className="font-mono text-xs text-on-surface-variant/70 mt-1">
+                            GPS: ({item.lat || 0}, {item.lng || 0})
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span className="px-3 py-1 bg-secondary text-white font-label-sm text-[11px] uppercase rounded tracking-wider">
-                          {item.status || 'CRITICAL'}
+                        <span className={`px-3 py-1 text-white font-label-sm text-[11px] uppercase rounded tracking-wider font-bold ${
+                          item.status === 'dispatched' ? 'bg-orange-600' :
+                          item.status === 'transferred' ? 'bg-blue-600' : 'bg-secondary'
+                        }`}>
+                          {item.status}
                         </span>
-                        <button className="px-4 py-2 bg-primary text-on-primary font-label-sm text-label-sm uppercase rounded hover:bg-surface-container-highest hover:text-primary transition-colors flex items-center gap-1">
-                          <span className="material-symbols-outlined text-sm">send</span>
-                          Dispatch Unit
-                        </button>
+
+                        {item.status !== 'dispatched' && (
+                          <button 
+                            onClick={() => handleDispatch(item.id)}
+                            className="px-4 py-2 bg-primary text-on-primary font-label-sm text-label-sm uppercase rounded hover:bg-surface-container-highest hover:text-primary transition-colors flex items-center gap-1 font-bold"
+                          >
+                            <span className="material-symbols-outlined text-sm">send</span>
+                            Dispatch Unit
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -101,15 +134,15 @@ export default function DispatchPage() {
 
               {/* Status Panel */}
               <div className="bg-surface-container-lowest border border-outline-variant rounded p-md space-y-6">
-                <h2 className="font-headline-md text-headline-md text-primary uppercase border-b border-outline-variant pb-3">
-                  Unit Status
+                <h2 className="font-headline-md text-headline-md text-primary uppercase border-b border-outline-variant pb-3 font-bold">
+                  Active Units & Organization Hub
                 </h2>
 
                 <div className="space-y-4">
                   {[
-                    { unit: 'Unit 4A (Patrol)', status: 'EN ROUTE', battery: '94%', color: 'text-secondary' },
-                    { unit: 'Unit 12B (Rapid)', status: 'STATIONARY', battery: '82%', color: 'text-primary' },
-                    { unit: 'Unit 09 (Fire Rescue)', status: 'STANDBY', battery: '100%', color: 'text-on-surface-variant' }
+                    { unit: 'Unit 4A (Patrol - Law Enforcement)', status: 'ACTIVE', battery: '94%', color: 'text-secondary' },
+                    { unit: 'Unit 12B (Rapid Medical Response)', status: 'EN ROUTE', battery: '82%', color: 'text-primary' },
+                    { unit: 'Unit 09 (Fire & Rescue Squad)', status: 'STANDBY', battery: '100%', color: 'text-on-surface-variant' }
                   ].map((unit, i) => (
                     <div key={i} className="flex justify-between items-center border-b border-surface-variant pb-3">
                       <div>
@@ -122,6 +155,7 @@ export default function DispatchPage() {
                 </div>
               </div>
             </div>
+
           </div>
         </main>
       </div>
