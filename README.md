@@ -1,46 +1,57 @@
-# Alert 360 — Backend
+# CivicShield
 
-FastAPI modular monolith implementing the API contract shared with the Flutter app.
+CivicShield is a public safety platform with three main parts in this repository:
+
+- `backend/` — FastAPI backend for auth, incidents, SOS, and internal CCTV ingestion
+- `alert360-client/` — Flutter mobile client
+- `alert360-admin/` — Next.js admin dashboard
+
+## Repository structure
+
+```text
+CivicShield/
+├── backend/
+├── alert360-client/
+├── alert360-admin/
+└── models/
+```
 
 ## Quick start
 
+### Backend (FastAPI)
+
 ```bash
-cp .env.example .env      # edit secrets
+cd backend
+cp .env.example .env
 docker compose up --build
 ```
 
-API docs (auto-generated, share this URL with your Flutter dev): `http://localhost:8000/docs`
+API docs: `http://localhost:8000/docs`
 
-## Structure
+### Admin dashboard (Next.js)
 
-```
-app/
-  core/        # config, db session, redis, jwt/otp security
-  models/      # SQLAlchemy ORM models
-  schemas/     # Pydantic request/response schemas
-  routers/     # HTTP endpoints, grouped by domain
-  services/    # business logic: agency lookup, notifications, ws manager
-alembic/       # DB migrations
+```bash
+cd alert360-admin
+npm install
+npm run dev
 ```
 
-## What's stubbed vs real
+### Mobile app (Flutter)
 
-| Piece | Status |
-|---|---|
-| OTP + JWT auth | Functional |
-| Incident CRUD | Functional |
-| SOS trigger/cancel + WebSocket status stream | Functional |
-| Media pre-signed S3 upload | Functional (needs real AWS/R2 credentials) |
-| CCTV detection ingestion | Functional (confidence threshold + auto-incident creation) |
-| SMS sending (OTP) | **Stubbed** — plug in Twilio or local NP SMS gateway in `routers/auth.py` |
-| FCM/APNs push | **Stubbed** — needs device-token storage + real FCM call in `services/notification_service.py` |
-| Agency nearest-match | **Naive** — in-memory Euclidean distance; swap for PostGIS `ST_Distance` once agency count grows |
-| Dedup on CCTV detections | **Not implemented** — flagged with a TODO in `internal_cctv.py` |
+```bash
+cd alert360-client
+flutter pub get
+flutter run
+```
 
-## Next steps
+## Backend notes
 
-1. `alembic revision --autogenerate -m "init"` then `alembic upgrade head` to create tables.
-2. Seed a few `Agency` rows (with lat/lng and a `contact_endpoint`) so incident/SOS routing has something to match against.
-3. Wire real SMS + FCM providers.
-4. Give the AI/CCTV teammate the `/internal/cctv/detections` contract and the `X-Internal-Key` header value from `.env`.
-5. Share `/docs` (OpenAPI/Swagger) with your Flutter dev — it's auto-generated from the schemas above and always in sync with the real endpoints.
+Core backend modules live under `backend/app/`:
+
+- `core/` config, database session, redis, auth/security setup
+- `models/` SQLAlchemy ORM models
+- `schemas/` Pydantic request/response schemas
+- `routers/` domain-grouped HTTP endpoints
+- `services/` business logic and integrations
+
+Database migrations are in `backend/alembic/`.
