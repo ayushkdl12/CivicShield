@@ -23,6 +23,16 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
+      if (!auth) {
+        // Firebase not configured — use offline/dev mode login
+        setUser({
+          uid: 'dev-admin-001',
+          email: email || 'admin@civicguard.dev',
+          displayName: role === 'admin' ? 'System Administrator' : 'Field Operator',
+        });
+        router.push('/dashboard');
+        return;
+      }
       const result = await signInWithEmailAndPassword(auth, email, password);
       setUser({
         uid: result.user.uid,

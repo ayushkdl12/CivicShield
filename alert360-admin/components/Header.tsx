@@ -14,7 +14,9 @@ export default function Header() {
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      if (auth) {
+        await signOut(auth);
+      }
       useAuthStore.setState({ user: null });
       router.push('/login');
     } catch (error) {

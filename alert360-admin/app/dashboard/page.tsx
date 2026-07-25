@@ -6,12 +6,12 @@ import AdminHeader from '@/components/AdminHeader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 
 export default function DashboardPage() {
-  const [time, setTime] = useState('14:32:04 PST');
+  const [time, setTime] = useState('14:32:04 UTC');
 
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      const timeString = now.toLocaleTimeString('en-US', { hour12: false }) + ' PST';
+      const timeString = now.toLocaleTimeString('en-US', { hour12: false }) + ' UTC';
       setTime(timeString);
     };
     const interval = setInterval(updateClock, 1000);
@@ -21,194 +21,204 @@ export default function DashboardPage() {
 
   return (
     <ProtectedRoute>
-      <div className="flex overflow-hidden h-screen w-full">
+      <div className="flex overflow-hidden h-screen w-full bg-[#0b0f17] text-slate-100">
         <Sidebar />
-        <main className="flex-1 ml-64 flex flex-col h-full bg-surface hardware-grid">
+        <main className="flex-1 ml-64 flex flex-col h-full bg-[#0b0f17] hardware-grid">
           <AdminHeader />
-          <div className="flex-1 overflow-y-auto p-margin-desktop p-6 lg:p-margin-desktop">
-            <div className="flex items-center justify-between mb-8 bg-surface-container-lowest border border-outline-variant rounded p-sm relative overflow-hidden shadow-sm">
-              <div className="flex items-center gap-4">
-                <div className="w-3 h-3 bg-secondary rounded-full rec-indicator"></div>
-                <span className="font-label-md text-label-md uppercase tracking-widest text-secondary font-bold">Live Monitoring Active</span>
-              </div>
-              <div className="font-label-sm text-label-sm text-on-surface-variant font-mono">
-                SYS.TIME: <span id="clock">{time}</span>
-              </div>
-            </div>
-
-            {/* Key Metrics Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md mb-8">
-              {/* Metric 1 */}
-              <div className="bg-surface-container-lowest border border-outline-variant rounded p-md relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-primary"></div>
-                <div className="flex justify-between items-start mb-2">
-                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total Incidents (24h)</span>
-                  <span className="material-symbols-outlined text-outline">assessment</span>
+          <div className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6">
+            
+            {/* Live Telemetry Status Banner */}
+            <div className="glass-panel border-red-500/30 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+              <div className="flex items-center gap-3">
+                <div className="relative flex items-center justify-center">
+                  <span className="w-3 h-3 bg-red-500 rounded-full animate-ping absolute"></span>
+                  <span className="w-3 h-3 bg-red-500 rounded-full relative"></span>
                 </div>
-                <div className="font-display-lg text-display-lg text-primary mb-1">1,402</div>
-                <div className="flex items-center gap-1 font-label-sm text-label-sm text-tertiary-container">
-                  <span className="material-symbols-outlined text-[16px]">trending_up</span>
-                  <span>+12% vs prior</span>
+                <div>
+                  <span className="font-mono text-xs font-bold text-red-400 uppercase tracking-widest block">TACTICAL SURVEILLANCE & AI MONITORING ONLINE</span>
+                  <span className="text-[11px] text-slate-400">YOLOv11 Threat Engine Active • CCTV Streams Synced</span>
                 </div>
               </div>
-
-              {/* Metric 2: Critical SOS */}
-              <div className="bg-[#ba1a1a]/10 border border-secondary rounded p-md relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-secondary"></div>
-                <div className="flex justify-between items-start mb-2">
-                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-bold">Active SOS Alarms</span>
-                  <span className="material-symbols-outlined text-secondary rec-indicator">cell_tower</span>
+              <div className="flex items-center gap-4 font-mono text-xs text-slate-400">
+                <div className="bg-slate-900/80 px-3 py-1.5 rounded border border-slate-800 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  LATENCY: <span className="text-emerald-400 font-bold">14ms</span>
                 </div>
-                <div className="font-display-lg text-display-lg text-secondary mb-1">24</div>
-                <div className="flex items-center gap-1 font-label-sm text-label-sm text-secondary">
-                  <span className="material-symbols-outlined text-[16px]">warning</span>
-                  <span>Requires Immediate Action</span>
-                </div>
-              </div>
-
-              {/* Metric 3 */}
-              <div className="bg-surface-container-lowest border border-outline-variant rounded p-md relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-outline"></div>
-                <div className="flex justify-between items-start mb-2">
-                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Avg Response Time</span>
-                  <span className="material-symbols-outlined text-outline">timer</span>
-                </div>
-                <div className="font-display-lg text-display-lg text-primary mb-1">4m 12s</div>
-                <div className="flex items-center gap-1 font-label-sm text-label-sm text-on-primary-container">
-                  <span className="material-symbols-outlined text-[16px]">trending_down</span>
-                  <span>-30s improvement</span>
-                </div>
-              </div>
-
-              {/* Metric 4 */}
-              <div className="bg-surface-container-lowest border border-outline-variant rounded p-md relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-[#1a1c1e]"></div>
-                <div className="flex justify-between items-start mb-2">
-                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Available Units</span>
-                  <span className="material-symbols-outlined text-outline">local_police</span>
-                </div>
-                <div className="font-display-lg text-display-lg text-primary mb-1">86/120</div>
-                <div className="w-full bg-surface-variant h-1 mt-2">
-                  <div className="bg-primary h-1" style={{ width: '72%' }}></div>
+                <div className="bg-slate-900/80 px-3 py-1.5 rounded border border-slate-800">
+                  SYS.TIME: <span className="text-white font-bold">{time}</span>
                 </div>
               </div>
             </div>
 
-            {/* Asymmetric Layout Area */}
+            {/* Key Emergency Metrics Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              
+              {/* Active SOS Alarms */}
+              <div className="glass-panel-danger rounded-xl p-5 relative overflow-hidden shadow-lg border border-red-500/40">
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-xs font-bold text-red-400 uppercase tracking-wider">Active SOS Alarms</span>
+                  <span className="material-symbols-outlined text-red-500 animate-bounce">sos</span>
+                </div>
+                <div className="text-4xl font-extrabold text-white mb-1 font-mono tracking-tight">18</div>
+                <div className="flex items-center gap-1.5 text-xs text-red-400 font-semibold">
+                  <span className="material-symbols-outlined text-sm">warning</span>
+                  <span>4 High-Priority Dispatches</span>
+                </div>
+              </div>
+
+              {/* Live AI Detections */}
+              <div className="glass-panel rounded-xl p-5 relative overflow-hidden shadow-lg border border-amber-500/30">
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">AI CCTV Detections</span>
+                  <span className="material-symbols-outlined text-amber-400">videocam</span>
+                </div>
+                <div className="text-4xl font-extrabold text-white mb-1 font-mono tracking-tight">42</div>
+                <div className="flex items-center gap-1.5 text-xs text-amber-400 font-semibold">
+                  <span className="material-symbols-outlined text-sm">precision_manufacturing</span>
+                  <span>Weapons & Aggression Detected</span>
+                </div>
+              </div>
+
+              {/* Response Time */}
+              <div className="glass-panel rounded-xl p-5 relative overflow-hidden shadow-lg border border-slate-800">
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Avg Response Time</span>
+                  <span className="material-symbols-outlined text-blue-400">timer</span>
+                </div>
+                <div className="text-4xl font-extrabold text-white mb-1 font-mono tracking-tight">3m 14s</div>
+                <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold">
+                  <span className="material-symbols-outlined text-sm">trending_down</span>
+                  <span>-42s faster than benchmark</span>
+                </div>
+              </div>
+
+              {/* Units Available */}
+              <div className="glass-panel rounded-xl p-5 relative overflow-hidden shadow-lg border border-slate-800">
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Deployed Units</span>
+                  <span className="material-symbols-outlined text-emerald-400">local_police</span>
+                </div>
+                <div className="text-4xl font-extrabold text-white mb-1 font-mono tracking-tight">94 / 120</div>
+                <div className="w-full bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
+                  <div className="bg-emerald-500 h-full rounded-full" style={{ width: '78%' }}></div>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Asymmetric Command Workspace */}
             <div className="grid-asymmetric">
-              {/* Recent Incident Feed (Left Block) */}
+              
+              {/* Incident Telemetry List */}
               <div className="flex flex-col gap-4">
-                <div className="flex items-center justify-between border-b-2 border-primary pb-2">
-                  <h2 className="font-headline-md text-headline-md text-primary uppercase">Recent Incidents</h2>
-                  <button className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary uppercase flex items-center">
-                    Filter <span className="material-symbols-outlined text-sm ml-1">filter_list</span>
-                  </button>
-                </div>
-                <div className="space-y-0 border border-outline-variant rounded bg-surface-container-lowest overflow-hidden">
-                  {/* List Item 1: High Priority */}
-                  <div className="flex items-start gap-4 p-sm border-b border-outline-variant hover:bg-surface-container-low transition-colors relative group">
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-secondary"></div>
-                    <div className="bg-secondary/10 text-secondary p-2 rounded">
-                      <span className="material-symbols-outlined">local_fire_department</span>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex justify-between items-start mb-1">
-                        <h3 className="font-label-md text-label-md text-primary">Structure Fire - Commercial</h3>
-                        <span className="font-label-sm text-label-sm text-secondary font-bold">14:28</span>
-                      </div>
-                      <p className="font-body-md text-body-md text-on-surface-variant text-sm mb-2">402 W 8th St. Multiple units responding.</p>
-                      <div className="flex gap-2">
-                        <span className="px-2 py-0.5 bg-secondary text-white font-label-sm text-[10px] uppercase rounded-sm tracking-wider">Critical</span>
-                        <span className="px-2 py-0.5 bg-surface-variant text-on-surface-variant font-label-sm text-[10px] uppercase rounded-sm">Unit 4A</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* List Item 2 */}
-                  <div className="flex items-start gap-4 p-sm border-b border-outline-variant hover:bg-surface-container-low transition-colors relative">
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#d86100]"></div>
-                    <div className="bg-[#d86100]/10 text-[#d86100] p-2 rounded">
-                      <span className="material-symbols-outlined">car_crash</span>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex justify-between items-start mb-1">
-                        <h3 className="font-label-md text-label-md text-primary">Vehicle Collision</h3>
-                        <span className="font-label-sm text-label-sm text-on-surface-variant">14:15</span>
-                      </div>
-                      <p className="font-body-md text-body-md text-on-surface-variant text-sm mb-2">I-95 Northbound, Mile 42. No injuries reported.</p>
-                      <div className="flex gap-2">
-                        <span className="px-2 py-0.5 bg-[#d86100] text-white font-label-sm text-[10px] uppercase rounded-sm tracking-wider">Elevated</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* List Item 3 */}
-                  <div className="flex items-start gap-4 p-sm hover:bg-surface-container-low transition-colors relative">
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-outline"></div>
-                    <div className="bg-surface-variant text-on-surface-variant p-2 rounded">
-                      <span className="material-symbols-outlined">noise_aware</span>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex justify-between items-start mb-1">
-                        <h3 className="font-label-md text-label-md text-primary">Noise Complaint</h3>
-                        <span className="font-label-sm text-label-sm text-on-surface-variant">13:50</span>
-                      </div>
-                      <p className="font-body-md text-body-md text-on-surface-variant text-sm mb-2">1200 Block of Elm St.</p>
-                      <div className="flex gap-2">
-                        <span className="px-2 py-0.5 border border-outline text-on-surface-variant font-label-sm text-[10px] uppercase rounded-sm tracking-wider">Standard</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Live Map Interface (Right Block) */}
-              <div className="flex flex-col h-full min-h-[500px]">
-                <div className="flex items-center justify-between border-b-2 border-primary pb-2 mb-4">
-                  <h2 className="font-headline-md text-headline-md text-primary uppercase flex items-center gap-2">
-                    <span className="material-symbols-outlined">my_location</span>
-                    Unit Deployment
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <h2 className="text-base font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <span className="material-symbols-outlined text-red-500">campaign</span>
+                    Active Critical Incidents
                   </h2>
-                  <div className="flex gap-2">
-                    <button className="px-3 py-1 bg-surface-container-highest border border-outline-variant font-label-sm text-label-sm uppercase hover:bg-primary hover:text-white transition-colors">Traffic</button>
-                    <button className="px-3 py-1 bg-primary text-white border border-primary font-label-sm text-label-sm uppercase">Units</button>
-                  </div>
+                  <span className="text-xs text-slate-400 font-mono">LIVE FEED</span>
                 </div>
-                <div className="relative flex-1 border-2 border-[#1a1c1e] rounded overflow-hidden bg-surface-container-high group">
-                  <div
-                    className="absolute inset-0 bg-cover bg-center grayscale opacity-80 mix-blend-multiply transition-transform duration-1000 group-hover:scale-105"
-                    style={{
-                      backgroundImage: "url('https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg')"
-                    }}
-                  ></div>
-                  <div className="absolute inset-0 scanline z-10"></div>
-                  
-                  {/* Map HUD Elements */}
-                  <div className="absolute top-4 left-4 z-20 flex flex-col gap-2">
-                    <div className="bg-primary/90 backdrop-blur text-white px-3 py-2 font-mono text-xs border border-outline">
-                      GRID: 44.A7.X
+
+                <div className="space-y-3">
+                  {/* Incident Item 1 */}
+                  <div className="glass-panel p-4 rounded-lg border-l-4 border-l-red-500 border-slate-800 hover:border-red-500/50 transition-all flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded bg-red-500/20 text-red-400 flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined">gavel</span>
                     </div>
-                    <div className="bg-primary/90 backdrop-blur text-white px-3 py-2 font-mono text-xs border border-outline">
-                      ZOOM: 1.4x
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <h3 className="text-sm font-bold text-white truncate">Weapon Detected in Public Square</h3>
+                        <span className="text-xs font-mono text-red-400 font-bold">14:28</span>
+                      </div>
+                      <p className="text-xs text-slate-400 mb-2">Firearm detected on CCTV Cam #04 (Sector 7B). Confidence: 94%</p>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-red-500/20 text-red-400 border border-red-500/30">CRITICAL</span>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-300 bg-slate-800">Cam 04</span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Map Markers */}
-                  <div className="absolute top-1/3 left-1/4 z-20 flex flex-col items-center">
-                    <div className="w-4 h-4 bg-secondary rounded-full border-2 border-white rec-indicator"></div>
-                    <div className="mt-1 bg-primary/80 backdrop-blur text-white px-2 py-0.5 font-label-sm text-[10px] uppercase">Fire: 402 W 8th</div>
+                  {/* Incident Item 2 */}
+                  <div className="glass-panel p-4 rounded-lg border-l-4 border-l-amber-500 border-slate-800 hover:border-amber-500/50 transition-all flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined">sports_mma</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <h3 className="text-sm font-bold text-white truncate">Aggressive Pose Detected</h3>
+                        <span className="text-xs font-mono text-slate-400">14:15</span>
+                      </div>
+                      <p className="text-xs text-slate-400 mb-2">Physical altercation detected near Transit Hub Gate 2.</p>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">HIGH RISK</span>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-300 bg-slate-800">Unit 12B Dispatch</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="absolute top-1/2 left-2/3 z-20 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-primary text-xl drop-shadow-md">local_police</span>
-                    <div className="bg-white/90 border border-outline px-1.5 py-0.5 font-label-sm text-[10px] font-bold text-primary">U-4A</div>
+
+                  {/* Incident Item 3 */}
+                  <div className="glass-panel p-4 rounded-lg border-l-4 border-l-blue-500 border-slate-800 hover:border-blue-500/50 transition-all flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined">sos</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <h3 className="text-sm font-bold text-white truncate">Citizen SOS Emergency Signal</h3>
+                        <span className="text-xs font-mono text-slate-400">13:50</span>
+                      </div>
+                      <p className="text-xs text-slate-400 mb-2">One-tap mobile SOS trigger at (37.7749, -122.4194).</p>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-blue-500/20 text-blue-400 border border-blue-500/30">SOS SIGNAL</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="absolute bottom-1/4 right-1/4 z-20 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-primary text-xl drop-shadow-md">local_police</span>
-                    <div className="bg-white/90 border border-outline px-1.5 py-0.5 font-label-sm text-[10px] font-bold text-primary">U-12B</div>
-                  </div>
+
                 </div>
               </div>
+
+              {/* Tactical Command View (Right Panel) */}
+              <div className="glass-panel rounded-xl p-5 border border-slate-800 flex flex-col justify-between h-full min-h-[420px]">
+                <div>
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                    <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                      <span className="material-symbols-outlined text-emerald-400">radar</span>
+                      Active Tactical Sectors
+                    </h3>
+                    <span className="text-xs text-emerald-400 font-mono">4 ZONES MONITORED</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div className="bg-slate-900/90 p-3.5 rounded border border-slate-800">
+                      <span className="text-[11px] text-slate-400 font-mono block">SECTOR A - DOWNTOWN</span>
+                      <span className="text-lg font-bold text-white">12 Cameras</span>
+                      <span className="text-[10px] text-emerald-400 font-semibold block mt-1">● Clear</span>
+                    </div>
+                    <div className="bg-red-500/10 p-3.5 rounded border border-red-500/30">
+                      <span className="text-[11px] text-red-400 font-mono block">SECTOR B - TRANSIT HUB</span>
+                      <span className="text-lg font-bold text-white">8 Cameras</span>
+                      <span className="text-[10px] text-red-400 font-semibold block mt-1">● Threat Detected</span>
+                    </div>
+                    <div className="bg-slate-900/90 p-3.5 rounded border border-slate-800">
+                      <span className="text-[11px] text-slate-400 font-mono block">SECTOR C - PLAZA PARK</span>
+                      <span className="text-lg font-bold text-white">16 Cameras</span>
+                      <span className="text-[10px] text-emerald-400 font-semibold block mt-1">● Clear</span>
+                    </div>
+                    <div className="bg-slate-900/90 p-3.5 rounded border border-slate-800">
+                      <span className="text-[11px] text-slate-400 font-mono block">SECTOR D - NORTH COMMERCE</span>
+                      <span className="text-lg font-bold text-white">10 Cameras</span>
+                      <span className="text-[10px] text-emerald-400 font-semibold block mt-1">● Clear</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 font-mono">
+                  <span>SYSTEM VERSION: v2.4.0-TACTICAL</span>
+                  <span className="text-emerald-400">LATENCY: OK</span>
+                </div>
+              </div>
+
             </div>
+
           </div>
         </main>
       </div>

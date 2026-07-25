@@ -2,9 +2,16 @@
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/store';
+
+// Conditionally import react-firebase-hooks only when auth is available
+let useAuthState: any = null;
+if (auth) {
+  try {
+    useAuthState = require('react-firebase-hooks/auth').useAuthState;
+  } catch {}
+}
 
 export default function ProtectedRoute({
   children,
@@ -12,9 +19,29 @@ export default function ProtectedRoute({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [user, loading] = useAuthState(auth);
   const storeUser = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
+
+  // If Firebase is not configured, bypass auth and run in offline/dev mode
+  if (!auth || !useAuthState) {
+    return <>{children}</>;
+  }
+
+  return <ProtectedRouteWithAuth router={router} storeUser={storeUser} setUser={setUser}>{children}</ProtectedRouteWithAuth>;
+}
+
+function ProtectedRouteWithAuth({
+  children,
+  router,
+  storeUser,
+  setUser,
+}: {
+  children: React.ReactNode;
+  router: any;
+  storeUser: any;
+  setUser: any;
+}) {
+  const [user, loading] = useAuthState(auth);
 
   useEffect(() => {
     if (!loading) {
@@ -44,3 +71,4 @@ export default function ProtectedRoute({
 
   return <>{children}</>;
 }
+

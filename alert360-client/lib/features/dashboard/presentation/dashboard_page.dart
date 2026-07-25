@@ -47,9 +47,9 @@ class _DashboardPageState extends State<DashboardPage> {
                   },
                   type: BottomNavigationBarType.fixed,
                   selectedItemColor: const Color(0xFFDC2626),
-                  unselectedItemColor: const Color(0xFF6B7280),
-                  backgroundColor: Colors.white,
-                  elevation: 8,
+                  unselectedItemColor: const Color(0xFF94A3B8),
+                  backgroundColor: const Color(0xFF0F172A),
+                  elevation: 12,
                   showSelectedLabels: true,
                   showUnselectedLabels: true,
                   selectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
@@ -73,23 +73,23 @@ class _DashboardPageState extends State<DashboardPage> {
                       setState(() => _currentIndex = 2);
                     },
                     child: Container(
-                      width: 54,
-                      height: 54,
+                      width: 56,
+                      height: 56,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: const Color(0xFFDC2626),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFDC2626).withValues(alpha: 0.4),
-                            blurRadius: 12,
-                            spreadRadius: 2,
+                            color: const Color(0xFFDC2626).withValues(alpha: 0.5),
+                            blurRadius: 16,
+                            spreadRadius: 3,
                           ),
                         ],
                       ),
                       child: const Icon(
                         Icons.emergency_rounded,
                         color: Colors.white,
-                        size: 28,
+                        size: 30,
                       ),
                     ),
                   ),
@@ -112,7 +112,7 @@ class _HomeContent extends StatelessWidget {
       appBar: AppBar(
         title: const Row(
           children: [
-            Icon(Icons.shield_rounded, color: Color(0xFFB51A1E), size: 24),
+            Icon(Icons.shield_rounded, color: Color(0xFFDC2626), size: 24),
             SizedBox(width: 8),
             Text(
               'ALERT 360',
@@ -120,7 +120,7 @@ class _HomeContent extends StatelessWidget {
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.5,
-                color: Color(0xFF000101),
+                color: Colors.white,
               ),
             ),
           ],
@@ -131,28 +131,28 @@ class _HomeContent extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: TextButton(
                     onPressed: () {},
-                    child: const Text('Home', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF000101))),
+                    child: const Text('Home', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: TextButton(
                     onPressed: () {},
-                    child: Text('CCTV', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey.shade700)),
+                    child: Text('CCTV', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey.shade400)),
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: TextButton(
                     onPressed: () {},
-                    child: Text('Record', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey.shade700)),
+                    child: Text('Record', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey.shade400)),
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: TextButton(
                     onPressed: () {},
-                    child: Text('Profile', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey.shade700)),
+                    child: Text('Profile', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey.shade400)),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -162,9 +162,9 @@ class _HomeContent extends StatelessWidget {
                   margin: const EdgeInsets.only(right: 16),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3F4F6),
+                    color: const Color(0xFF1E293B),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: const Color(0xFF334155)),
                   ),
                   child: const Row(
                     children: [
@@ -172,7 +172,7 @@ class _HomeContent extends StatelessWidget {
                       SizedBox(width: 6),
                       Text(
                         'KATHMANDU ZONE 4',
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF111827)),
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
                     ],
                   ),
