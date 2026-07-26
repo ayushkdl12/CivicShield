@@ -1,5 +1,12 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
+export interface BackendMedia {
+  id: string;
+  type: string;
+  storage_key: string;
+  upload_status: string;
+}
+
 export interface BackendIncident {
   id: string;
   type: string;
@@ -9,8 +16,13 @@ export interface BackendIncident {
   lat: number | null;
   lng: number | null;
   agency_id: string | null;
+  media?: BackendMedia[];
   created_at: string;
   updated_at: string;
+}
+
+export interface MediaDownloadUrlResponse {
+  download_url: string;
 }
 
 export interface CCTVDetection {
@@ -68,6 +80,20 @@ export async function transferIncidentToAgency(
   } catch (error: any) {
     console.error('Error transferring incident:', error);
     return { success: false, message: error.message || 'Transfer failed' };
+  }
+}
+
+export async function fetchMediaDownloadUrl(mediaId: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/media/${mediaId}/download-url`, { cache: 'no-store' });
+    if (!res.ok) {
+      return null;
+    }
+    const data = await res.json() as MediaDownloadUrlResponse;
+    return data.download_url;
+  } catch (error) {
+    console.error('Error fetching media download URL:', error);
+    return null;
   }
 }
 

@@ -15,6 +15,7 @@ export default function UsersPage() {
 
   useEffect(() => {
     try {
+      if (!db) return;
       const unsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
         setUsers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
       }, (err) => {

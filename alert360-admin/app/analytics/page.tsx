@@ -21,6 +21,8 @@ export default function AnalyticsPage() {
   ]);
 
   useEffect(() => {
+    if (!db) return;
+
     const unsubAlerts = onSnapshot(collection(db, 'alerts'), (snap) => {
       setTotalAlerts(snap.size);
       const sos = snap.docs.filter(d => d.data().alertType === 'SOS').length;

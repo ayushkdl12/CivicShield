@@ -1,0 +1,10 @@
+# Ignore virtual environment and generated Python artifacts
+venv/
+__pycache__/
+outputs/
+*.pyc
+*.log
+.cache/
+
+# Ignore oversized example media that cannot be pushed to GitHub
+examples/Fighting004_x264.mp4

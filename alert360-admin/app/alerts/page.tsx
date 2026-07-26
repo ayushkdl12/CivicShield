@@ -6,31 +6,96 @@ import AdminHeader from '@/components/AdminHeader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { db } from '@/lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { fetchIncidents, fetchMediaDownloadUrl, BackendIncident, BackendMedia } from '@/lib/api';
 
 export default function AlertsPage() {
   const [alerts, setAlerts] = useState<any[]>([]);
+  const [backendAlerts, setBackendAlerts] = useState<BackendIncident[]>([]);
+  const [mediaPreviewUrls, setMediaPreviewUrls] = useState<Record<string, string>>({});
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     try {
+      if (!db) return;
       const q = query(collection(db, 'alerts'), orderBy('timestamp', 'desc'));
       const unsubscribe = onSnapshot(q, (snapshot) => {
         setAlerts(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
       }, (err) => {
-        console.error("Firestore snapshot error:", err);
+        console.error('Firestore snapshot error:', err);
       });
       return () => unsubscribe();
     } catch (e) {
-      console.error("Firebase not configured:", e);
+      console.error('Firebase not configured:', e);
     }
   }, []);
 
-  const filteredAlerts = alerts.filter((alert) => {
+  useEffect(() => {
+    const loadBackendAlerts = async () => {
+      const data = await fetchIncidents();
+      setBackendAlerts(data);
+    };
+
+    loadBackendAlerts();
+  }, []);
+
+  useEffect(() => {
+    const loadMediaPreviews = async () => {
+      const previews: Record<string, string> = {};
+      await Promise.all(
+        backendAlerts.map(async (incident) => {
+          const imageMedia = incident.media?.find((medium) => medium.type === 'image');
+          if (imageMedia) {
+            const url = await fetchMediaDownloadUrl(imageMedia.id);
+            if (url) {
+              previews[incident.id] = url;
+            }
+          }
+        })
+      );
+      setMediaPreviewUrls(previews);
+    };
+
+    if (backendAlerts.length > 0) {
+      loadMediaPreviews();
+    }
+  }, [backendAlerts]);
+
+  const summarizeEvidence = (media?: BackendMedia[]) => {
+    if (!media || media.length === 0) return 'None';
+    const counts = media.reduce((acc, item) => {
+      acc[item.type] = (acc[item.type] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    return Object.entries(counts)
+      .map(([type, count]) => `${count} ${type}${count > 1 ? 's' : ''}`)
+      .join(', ');
+  };
+
+  const combinedAlerts = [
+    ...backendAlerts.map((incident) => ({
+      id: incident.id,
+      userName: incident.anonymous ? 'Anonymous' : 'Verified User',
+      alertType: incident.type.replace(/_/g, ' '),
+      status: incident.status || 'UNKNOWN',
+      location:
+        incident.lat != null && incident.lng != null
+          ? `${incident.lat.toFixed(4)}, ${incident.lng.toFixed(4)}`
+          : 'Unknown',
+      description: incident.description || 'Auto-detected alert from backend',
+      evidence: summarizeEvidence(incident.media),
+      mediaPreviewUrl: mediaPreviewUrls[incident.id],
+    })),
+    ...alerts,
+  ];
+
+  const filteredAlerts = combinedAlerts.filter((alert) => {
     const search = searchTerm.toLowerCase();
     return (
       (alert.userName || '').toLowerCase().includes(search) ||
       (alert.id || '').toLowerCase().includes(search) ||
-      (alert.location || '').toLowerCase().includes(search)
+      (alert.location || '').toLowerCase().includes(search) ||
+      (alert.alertType || '').toLowerCase().includes(search) ||
+      (alert.description || '').toLowerCase().includes(search)
     );
   });
 
@@ -80,12 +145,14 @@ export default function AlertsPage() {
                     <th className="px-6 py-3 text-left text-xs font-medium text-on-surface-variant uppercase">Type</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-on-surface-variant uppercase">Status</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-on-surface-variant uppercase">Location</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-on-surface-variant uppercase">Evidence</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-on-surface-variant uppercase">Description</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
                   {filteredAlerts.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-12 text-center text-on-surface-variant">
+                      <td colSpan={7} className="px-6 py-12 text-center text-on-surface-variant">
                         No alerts found. Alerts will appear here when users trigger SOS signals.
                       </td>
                     </tr>
@@ -101,6 +168,21 @@ export default function AlertsPage() {
                           </span>
                         </td>
                         <td className="px-6 py-4 text-sm text-on-surface-variant">{alert.location || 'Pending'}</td>
+                        <td className="px-6 py-4 text-sm text-on-surface-variant">
+                          {alert.mediaPreviewUrl ? (
+                            <div className="space-y-2">
+                              <img
+                                src={alert.mediaPreviewUrl}
+                                alt="Evidence preview"
+                                className="h-16 w-24 rounded object-cover border border-outline-variant"
+                              />
+                              <p className="text-xs text-on-surface-variant/80">{alert.evidence}</p>
+                            </div>
+                          ) : (
+                            alert.evidence || 'None'
+                          )}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-on-surface-variant max-w-[24rem] truncate">{alert.description || 'No description'}</td>
                       </tr>
                     ))
                   )}
