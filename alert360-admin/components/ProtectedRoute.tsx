@@ -19,11 +19,18 @@ export default function ProtectedRoute({
   useEffect(() => {
     if (!loading) {
       if (user) {
-        setUser({
-          uid: user.uid,
-          email: user.email || '',
-          displayName: user.displayName || '',
-        });
+        if (
+          !storeUser ||
+          storeUser.uid !== user.uid ||
+          storeUser.email !== user.email ||
+          storeUser.displayName !== (user.displayName || '')
+        ) {
+          setUser({
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || '',
+          });
+        }
       } else if (!storeUser) {
         router.replace('/login');
       }
