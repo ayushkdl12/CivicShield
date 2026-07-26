@@ -1,46 +1,175 @@
-# Alert 360 — Backend
+# Alert360
 
-FastAPI modular monolith implementing the API contract shared with the Flutter app.
+This repository combines a FastAPI backend, a Next.js admin panel, and multiple AI detection runners for violence/weapon/ANPR detection.
 
-## Quick start
+## Overview
 
-```bash
-cp .env.example .env      # edit secrets
-docker compose up --build
+- `backend/` contains the FastAPI server, ORM models, API routers, and AI inference integration.
+- `alert360-admin/` contains the React/Next.js admin dashboard client.
+- `models/CrimeVisionAI/` contains the CrimeVision live detection scripts.
+- `backend/numberplate/` contains the Nepali ANPR GUI scanner.
+
+## Admin panel client
+
+The admin panel provides the following functions:
+
+- **Alerts**
+  - Lists Firestore alerts plus backend auto-created incidents.
+  - Displays alert ID, user, type, status, location, evidence summary, and description.
+  - Shows image evidence preview thumbnails when backend incident media exists.
+- **Incidents**
+  - Loads backend incidents from `/incidents/all/list`.
+  - Shows incident details, stored evidence counts, media item types, and history.
+  - Approve incident reports and transfer incidents to partner agencies.
+- **Analytics**
+  - Visual summaries for alerts, incidents, and users.
+- **Users**
+  - Firestore user listing and search.
+- **Live feed / dispatch / settings**
+  - UI structure is present for monitoring, dispatch coordination, and configuration.
+
+### How the admin panel connects to the backend
+
+- The admin panel fetches backend incidents from `GET /incidents/all/list`.
+- The backend returns `IncidentOut` objects with attached `media` evidence.
+- Alerts shown in the UI are a combination of Firestore alerts and backend incident records.
+- Media preview URLs are retrieved from `GET /media/{media_id}/download-url`.
+
+## Backend API and AI integration
+
+The backend exposes these key services:
+
+- **FastAPI server** in `backend/app/main.py`
+  - Includes routers for auth, profile, incidents, SOS, media, alerts, and internal CCTV.
+  - Auto-creates SQLite tables for `sqlite+aiosqlite` on startup.
+- **Incident management** in `backend/app/routers/incidents.py`
+  - Creates and lists incidents.
+  - Loads incident media via `selectinload(Incident.media)`.
+- **Internal CCTV ingestion** in `backend/app/routers/internal_cctv.py`
+  - `POST /internal/cctv/detections` for CrimeVision/AI model detections.
+  - `POST /internal/cctv/analyze-frame*` for uploaded frame analysis.
+  - Auto-creates `Incident` records when detection confidence passes the threshold.
+- **Media evidence support**
+  - `backend/app/routers/media.py` manages upload URLs, completion callbacks, and download URLs.
+- **Notification flow**
+  - When an incident is auto-created, the backend may notify the nearest agency.
+
+## AI model runners
+
+### 1. Live multi-model detection
+
+File: `backend/inference/webcam.py`
+
+What it does:
+- Loads weapon, violence, and aggressive-pose (CCTV) YOLO models.
+- Attempts to load Nepali ANPR detector.
+- Runs webcam or video file feed.
+- Draws bounding boxes and text overlays for detected threats.
+- Periodically reads number plates and renders Devanagari script.
+
+Run it with:
+
+```powershell
+Set-Location 'D:\CivicShield\backend'
+py -3.13 inference\webcam.py
 ```
 
-API docs (auto-generated, share this URL with your Flutter dev): `http://localhost:8000/docs`
+### 2. CrimeVision live CCTV detection
 
-## Structure
+File: `models/CrimeVisionAI/live_webcam.py`
 
+What it does:
+- Runs the CrimeVision AI detection pipeline on the webcam feed.
+- Detects violence/fight scenarios and saves alert images locally.
+- Posts detections to the backend via `/internal/cctv/detections`.
+- Uses `X-Internal-Key` and `CRIMEVISION_BACKEND_URL` environment variables.
+
+Run it with:
+
+```powershell
+Set-Location 'D:\CivicShield\models\CrimeVisionAI'
+py -3.13 live_webcam.py
 ```
-app/
-  core/        # config, db session, redis, jwt/otp security
-  models/      # SQLAlchemy ORM models
-  schemas/     # Pydantic request/response schemas
-  routers/     # HTTP endpoints, grouped by domain
-  services/    # business logic: agency lookup, notifications, ws manager
-alembic/       # DB migrations
+
+### 3. Nepali ANPR plate scanner GUI
+
+File: `backend/numberplate/platedetection.py`
+
+What it does:
+- Launches a Tkinter GUI for live camera or image/video input.
+- Detects license plates using `backend/numberplate/anpr_detector.py`.
+- Shows formatted English plate text, Nepali script conversion, and vehicle type.
+- Keeps a history of unique plates.
+
+Run it with:
+
+```powershell
+Set-Location 'D:\CivicShield\backend\numberplate'
+py -3.13 platedetection.py
 ```
 
-## What's stubbed vs real
+## Data flow and relationships
 
-| Piece | Status |
-|---|---|
-| OTP + JWT auth | Functional |
-| Incident CRUD | Functional |
-| SOS trigger/cancel + WebSocket status stream | Functional |
-| Media pre-signed S3 upload | Functional (needs real AWS/R2 credentials) |
-| CCTV detection ingestion | Functional (confidence threshold + auto-incident creation) |
-| SMS sending (OTP) | **Stubbed** — plug in Twilio or local NP SMS gateway in `routers/auth.py` |
-| FCM/APNs push | **Stubbed** — needs device-token storage + real FCM call in `services/notification_service.py` |
-| Agency nearest-match | **Naive** — in-memory Euclidean distance; swap for PostGIS `ST_Distance` once agency count grows |
-| Dedup on CCTV detections | **Not implemented** — flagged with a TODO in `internal_cctv.py` |
+1. **AI model → backend**
+   - CrimeVision script sends detections to `POST /internal/cctv/detections`.
+   - Backend logs `CCTVDetectionEvent` entries.
+   - If confidence is high, the backend auto-creates an `Incident` record.
 
-## Next steps
+2. **Backend → admin panel**
+   - Admin panel loads incidents and evidence with `GET /incidents/all/list`.
+   - UI displays evidence summaries and previews.
 
-1. `alembic revision --autogenerate -m "init"` then `alembic upgrade head` to create tables.
-2. Seed a few `Agency` rows (with lat/lng and a `contact_endpoint`) so incident/SOS routing has something to match against.
-3. Wire real SMS + FCM providers.
-4. Give the AI/CCTV teammate the `/internal/cctv/detections` contract and the `X-Internal-Key` header value from `.env`.
-5. Share `/docs` (OpenAPI/Swagger) with your Flutter dev — it's auto-generated from the schemas above and always in sync with the real endpoints.
+3. **Client uploads / media evidence**
+   - The backend can also accept uploaded media and attach it to incidents.
+   - `GET /media/{media_id}/download-url` returns a signed URL for preview.
+
+## How to run everything
+
+### Backend
+
+```powershell
+Set-Location 'D:\CivicShield\backend'
+py -3.13 -m pip install -r requirements.txt
+py -3.13 -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+### Admin panel
+
+```powershell
+Set-Location 'D:\CivicShield\alert360-admin'
+npm install
+npm run dev
+```
+
+Then open:
+
+- `http://localhost:3000` for the admin panel
+- `http://localhost:8000/docs` for backend API docs
+
+### CrimeVision AI detection
+
+```powershell
+Set-Location 'D:\CivicShield\models\CrimeVisionAI'
+py -3.13 live_webcam.py
+```
+
+### Backend violence + ANPR live detection
+
+```powershell
+Set-Location 'D:\CivicShield\backend'
+py -3.13 inference\webcam.py
+```
+
+### Dedicated ANPR plate scanner
+
+```powershell
+Set-Location 'D:\CivicShield\backend\numberplate'
+py -3.13 platedetection.py
+```
+
+## Notes
+
+- The admin panel can run in offline mode if Firebase env vars are missing, but full Firestore alert sync requires configured Firebase credentials.
+- The backend uses SQLite automatically in development, and creates tables on startup for `sqlite+aiosqlite`.
+- The internal CCTV ingestion route is the main contract for AI model alerts.
+- The CrimeVision live model uses `X-Internal-Key` header and `CRIMEVISION_BACKEND_URL`; update these in your environment as needed.
