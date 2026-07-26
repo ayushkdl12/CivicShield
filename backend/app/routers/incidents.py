@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.core.security import get_current_user, require_role
@@ -102,7 +103,7 @@ async def list_all_incidents(
     """
     Returns all incidents in the system for admin monitoring.
     """
-    query = select(Incident)
+    query = select(Incident).options(selectinload(Incident.media))
     if status:
         query = query.where(Incident.status == status)
     query = query.order_by(Incident.created_at.desc())

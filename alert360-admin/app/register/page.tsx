@@ -27,21 +27,24 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
+      if (!auth) throw new Error('Firebase auth is not configured.');
       const result = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(result.user, { displayName: name });
 
-      // Save user record to Firestore
-      try {
-        await setDoc(doc(db, 'users', result.user.uid), {
-          name,
-          email,
-          role,
-          badgeId,
-          createdAt: new Date(),
-          status: 'ACTIVE'
-        });
-      } catch (dbErr) {
-        console.log('Firestore user write fallback:', dbErr);
+      // Save user record to Firestore if available
+      if (db) {
+        try {
+          await setDoc(doc(db, 'users', result.user.uid), {
+            name,
+            email,
+            role,
+            badgeId,
+            createdAt: new Date(),
+            status: 'ACTIVE'
+          });
+        } catch (dbErr) {
+          console.log('Firestore user write fallback:', dbErr);
+        }
       }
 
       setUser({

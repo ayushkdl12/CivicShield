@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Sidebar from '@/components/Sidebar';
 import AdminHeader from '@/components/AdminHeader';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import { fetchIncidents, updateIncidentStatus, transferIncidentToAgency, BackendIncident } from '@/lib/api';
+import { fetchIncidents, updateIncidentStatus, transferIncidentToAgency, fetchMediaDownloadUrl, BackendIncident } from '@/lib/api';
 
 const collaboratingAgencies = [
   { id: 'agency-1', name: 'Central Police Department', type: 'Law Enforcement' },
@@ -22,6 +22,7 @@ export default function IncidentsPage() {
   const [transferNotes, setTransferNotes] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
+  const [mediaPreviewUrls, setMediaPreviewUrls] = useState<Record<string, string>>({});
 
   const loadData = async () => {
     setLoading(true);
@@ -34,34 +35,40 @@ export default function IncidentsPage() {
     loadData();
   }, []);
 
-  const defaultIncidents: BackendIncident[] = [
-    {
-      id: 'inc-101',
-      type: 'hazard',
-      status: 'submitted',
-      anonymous: false,
-      description: 'Auto-detected weapon_detection_gun (confidence 0.89) from user upload.',
-      lat: 27.7172,
-      lng: 85.3240,
-      agency_id: null,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: 'inc-102',
-      type: 'domestic_violence',
-      status: 'submitted',
-      anonymous: true,
-      description: 'Citizen stealth recording reported distress signal at Sector 4.',
-      lat: 27.7123,
-      lng: 85.3150,
-      agency_id: null,
-      created_at: new Date(Date.now() - 3600000).toISOString(),
-      updated_at: new Date(Date.now() - 3600000).toISOString(),
-    },
-  ];
+  useEffect(() => {
+    const loadMediaPreviews = async () => {
+      const previews: Record<string, string> = {};
+      await Promise.all(
+        incidents.map(async (incident) => {
+          const imageMedia = incident.media?.find((medium) => medium.type === 'image');
+          if (imageMedia) {
+            const url = await fetchMediaDownloadUrl(imageMedia.id);
+            if (url) {
+              previews[incident.id] = url;
+            }
+          }
+        })
+      );
+      setMediaPreviewUrls(previews);
+    };
 
-  const displayList = incidents.length > 0 ? incidents : defaultIncidents;
+    if (incidents.length > 0) {
+      loadMediaPreviews();
+    }
+  }, [incidents]);
+
+  const summarizeEvidence = (media?: BackendIncident['media']) => {
+    if (!media || media.length === 0) return 'No stored evidence';
+    const counts = media.reduce((acc, item) => {
+      acc[item.type] = (acc[item.type] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    return Object.entries(counts)
+      .map(([type, count]) => `${count} ${type}${count > 1 ? 's' : ''}`)
+      .join(', ');
+  };
+
+  const displayList = incidents;
 
   const handleApprove = async (id: string) => {
     const success = await updateIncidentStatus(id, 'acknowledged');
@@ -157,6 +164,30 @@ export default function IncidentsPage() {
                         <span>Location: Lat {item.lat || 0}, Lng {item.lng || 0}</span>
                       </div>
                     </div>
+
+                    <div className="pl-2 mb-3 bg-surface-container-low p-3 rounded border border-outline-variant">
+                      <h4 className="text-sm font-semibold text-primary mb-2">Stored Evidence</h4>
+                      <p className="text-sm text-on-surface-variant">{summarizeEvidence(item.media)}</p>
+                      {item.media && item.media.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {item.media.map((media) => (
+                            <span key={media.id} className="px-2 py-1 rounded-full bg-surface-container-high border border-outline-variant text-xs font-medium text-on-surface-variant">
+                              {media.type} · {media.id.slice(0, 8)}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {mediaPreviewUrls[item.id] && (
+                      <div className="pl-2 mb-3">
+                        <img
+                          src={mediaPreviewUrls[item.id]}
+                          alt="Evidence preview"
+                          className="h-32 w-full object-cover rounded border border-outline-variant"
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {/* Actions */}

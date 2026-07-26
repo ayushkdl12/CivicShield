@@ -61,6 +61,16 @@ class IncidentCreate(BaseModel):
     anonymous: bool = False
 
 
+class MediaOut(BaseModel):
+    id: str
+    type: str
+    storage_key: str
+    upload_status: str
+
+    class Config:
+        from_attributes = True
+
+
 class IncidentOut(BaseModel):
     id: str
     type: str
@@ -70,6 +80,7 @@ class IncidentOut(BaseModel):
     lat: float | None
     lng: float | None
     agency_id: str | None
+    media: list[MediaOut] = []
     created_at: datetime
     updated_at: datetime
 
