@@ -1,0 +1,105 @@
+"""Descriptive prompts for each crime category (M=5 per class).
+Used at inference time: each prompt is encoded by the text encoder,
+averaged per category, then compared to video embeddings via cosine similarity.
+"""
+
+PROMPTS = {
+    "Abuse": [
+        "A person physically strikes, pushes, or forcefully handles another individual who appears defenseless or restrained in a confined space.",
+        "An aggressor repeatedly hits or kicks a victim who is on the ground or unable to fight back, showing a clear power imbalance.",
+        "One individual dominates another through physical force, with the victim showing signs of distress, pain, or submission.",
+        "A person violently grabs, shoves, or beats another person in what appears to be a domestic or interpersonal conflict.",
+        "An individual is being physically mistreated by another, with visible signs of coercion, restraint, or repeated violent contact.",
+    ],
+    "Arrest": [
+        "Law enforcement officers physically restrain a person, placing them in handcuffs or pinning them against a surface.",
+        "Police officers approach and detain a suspect, using physical force to bring them under control.",
+        "Multiple uniformed officers surround and apprehend an individual, often forcing them to the ground.",
+        "A person is being taken into custody by authorities, with visible restraining actions like handcuffing or arm-locking.",
+        "Officers chase and tackle a suspect, then proceed to restrain and escort them to a vehicle.",
+    ],
+    "Arson": [
+        "A person deliberately sets fire to a building, vehicle, or property, with flames visibly spreading from the ignition point.",
+        "An individual uses an accelerant or lighter to ignite materials, causing a fire that grows rapidly in the scene.",
+        "Flames erupt from a structure or object after a person is seen placing or throwing an incendiary device.",
+        "A deliberate fire is started by an individual, with smoke and flames engulfing the targeted property.",
+        "Someone intentionally lights a fire that spreads to nearby structures, with the perpetrator fleeing the scene.",
+    ],
+    "Assault": [
+        "Two or more individuals engage in a one-sided physical attack where one person overpowers another with punches, kicks, or weapons.",
+        "An aggressor attacks a victim unprovoked, striking them repeatedly while the victim attempts to defend or escape.",
+        "A person is violently attacked by one or more assailants in a public space, with clear aggressive intent.",
+        "An individual uses a weapon or physical force to harm another person who is caught off guard or unable to resist.",
+        "A sudden violent confrontation where one party aggressively attacks another, causing visible injury or distress.",
+    ],
+    "Burglary": [
+        "A person breaks into a building or property by forcing open doors, windows, or locks, often under cover of darkness.",
+        "An individual enters a closed establishment through unauthorized means, such as climbing through a window or picking a lock.",
+        "A person is seen sneaking into a building, searching through rooms, and taking items while trying to avoid detection.",
+        "Someone forces entry into a premises when it appears unoccupied, systematically searching for valuables.",
+        "An intruder breaks into a home or business, moving cautiously through the space while gathering stolen goods.",
+    ],
+    "Explosion": [
+        "A sudden violent blast occurs, sending debris, smoke, and shockwaves through the environment, damaging surrounding structures.",
+        "A detonation creates a large fireball and plume of smoke, with visible destruction to vehicles or buildings nearby.",
+        "An explosive device goes off in a public or commercial area, causing immediate destruction and chaos.",
+        "A powerful blast rips through a location, with the explosion captured as a bright flash followed by expanding smoke and debris.",
+        "An explosion destroys part of a structure, with fire, flying debris, and a visible shockwave emanating from the blast point.",
+    ],
+    "Fighting": [
+        "Two or more individuals engage in mutual physical combat, exchanging punches, kicks, and grappling with each other.",
+        "A group of people are involved in a brawl, with multiple participants throwing punches and wrestling on the ground.",
+        "Two people fight aggressively in a public space, with both parties actively attacking and defending.",
+        "A violent altercation between multiple individuals, with mutual aggression and no clear victim or aggressor.",
+        "People engage in a physical confrontation, shoving, hitting, and tackling each other in a chaotic scene.",
+    ],
+    "Normal_Videos_event": [
+        "People walk, stand, or sit in a public space, going about routine daily activities with no unusual behavior.",
+        "Normal pedestrian and vehicle traffic flows through a street or parking lot with no signs of disturbance.",
+        "Individuals engage in everyday activities such as shopping, walking, or socializing in a calm environment.",
+        "A typical surveillance scene showing regular human movement and interactions without any anomalous events.",
+        "People move naturally through a space, with standard patterns of walking, entering, and exiting buildings.",
+    ],
+    "RoadAccidents": [
+        "Vehicles collide at an intersection or on a road, with visible impact damage and debris scattered across the roadway.",
+        "A car crashes into another vehicle or object, causing visible damage, spinning, or flipping of the vehicles involved.",
+        "A traffic accident occurs where vehicles suddenly collide, often with one running a signal or losing control.",
+        "Multiple vehicles are involved in a collision, with the impact causing cars to spin, crumple, or come to abrupt stops.",
+        "A vehicle loses control and crashes, with visible signs of impact such as shattered glass, deformed metal, and skid marks.",
+    ],
+    "Robbery": [
+        "A person threatens another with a weapon and forcibly takes their belongings in a store or street.",
+        "An armed individual demands valuables from a victim, using intimidation and the threat of violence.",
+        "A person confronts a store clerk or pedestrian with a weapon, stealing cash or property through force.",
+        "An individual uses clear threats and force to obtain personal belongings from a frightened victim.",
+        "A robbery occurs where the perpetrator uses a weapon to threaten the victim while stealing their possessions.",
+    ],
+    "Shooting": [
+        "A person fires a gun at another individual or into a crowd, with visible muzzle flash or victims falling.",
+        "An armed individual discharges a firearm in a public space, causing people to flee in panic.",
+        "A shooting incident where a person aims and fires a weapon, with visible recoil and people reacting in fear.",
+        "Gunshots are fired in a confrontation, with individuals seen drawing weapons and shooting at targets.",
+        "A violent shooting occurs where one or more individuals fire weapons, causing casualties or widespread panic.",
+    ],
+    "Shoplifting": [
+        "A person discreetly conceals merchandise on their person while inside a retail store, looking around nervously.",
+        "An individual picks up store items and hides them in their bag or clothing, attempting to leave without paying.",
+        "A person in a retail environment secretly takes products off shelves and conceals them before heading toward the exit.",
+        "Someone stealthily pockets small items from store displays while pretending to browse or shop normally.",
+        "A shoplifter carefully selects items and conceals them in their clothing or bag while avoiding store staff.",
+    ],
+    "Stealing": [
+        "A person takes property that does not belong to them from an outdoor or public setting, such as a parked vehicle or yard.",
+        "An individual approaches an unattended item or vehicle and takes it, quickly leaving the area.",
+        "Someone steals objects from outside a building, car, or public space, acting quickly to avoid being caught.",
+        "A thief takes items from an unattended area, such as bicycles, packages, or belongings left outside.",
+        "A person sneaks up to and takes property from a public or semi-public area, departing swiftly after the theft.",
+    ],
+    "Vandalism": [
+        "A person deliberately damages property by smashing windows, spray-painting walls, or breaking objects in public.",
+        "An individual uses tools or physical force to destroy or deface property, such as cars, buildings, or street furniture.",
+        "Someone intentionally causes damage to public or private property through acts like breaking, smashing, or graffiti.",
+        "A person vandalizes a vehicle or building, kicking, striking, or throwing objects to cause visible damage.",
+        "An individual engages in deliberate destruction of property, leaving visible signs of damage like broken glass or paint.",
+    ],
+}

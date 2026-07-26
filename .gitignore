@@ -1,0 +1,31 @@
+# Node / Next.js
+**/node_modules/
+**/.next/
+**/out/
+**/build/
+**.log
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+**.venv/
+**/env/
+**/*.db
+**/*.sqlite3
+
+# Flutter / Dart
+**/.dart_tool/
+**/.pub-cache/
+**/.pub/
+**/ios/Flutter/.last_build_id
+
+# Environment
+**/.env
+**/.env.local
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
